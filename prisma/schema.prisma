@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String   @id @default(uuid())
+  phone             String   @unique
+  role              String   @default("MERCHANT")
+  subscription_type String   @default("FREE")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  avatar_url        String?
+  bio               String?
+  email             String?  @unique
+  firstName         String?
+  lastName          String?
+  shops             Shop[]
+}
+
+model Shop {
+  id                   String             @id @default(uuid())
+  user_id              String
+  name                 String
+  slug                 String             @unique
+  currency             String             @default("XAF")
+  delivery_config_json Json               @default("{}")
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  address              String?
+  bannerUrl            String?
+  description          String?
+  logoUrl              String?
+  preferences          Json               @default("{}")
+  whatsappBusiness     String?
+  flashSales           FlashSale[]
+  merchantCategories   MerchantCategory[]
+  products             Product[]
+  user                 User               @relation(fields: [user_id], references: [id])
+}
+
+model FlashSale {
+  id           String   @id @default(uuid())
+  shop_id      String
+  name         String
+  discount_pct Int
+  code         String   @unique
+  expiresAt    DateTime
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  shop         Shop     @relation(fields: [shop_id], references: [id])
+}
+
+model GlobalCategory {
+  id            String    @id @default(uuid())
+  name          String
+  slug          String    @unique
+  icon          String?
+  fields_config Json      @default("[]")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  products      Product[]
+}
+
+model MerchantCategory {
+  id        String    @id @default(uuid())
+  shop_id   String
+  name      String
+  slug      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  shop      Shop      @relation(fields: [shop_id], references: [id])
+  products  Product[]
+
+  @@unique([shop_id, slug])
+}
+
+model Product {
+  id                   String            @id @default(uuid())
+  shop_id              String
+  title                String
+  price_public         Int
+  price_floor          Int
+  stock                Int               @default(0)
+  media_urls           String[]
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  attributes           Json              @default("{}")
+  description          String?
+  global_category_id   String?
+  merchant_category_id String?
+  globalCategory       GlobalCategory?   @relation(fields: [global_category_id], references: [id])
+  merchantCategory     MerchantCategory? @relation(fields: [merchant_category_id], references: [id])
+  shop                 Shop              @relation(fields: [shop_id], references: [id])
+}
+
+model Order {
+  id              String   @id @default(uuid())
+  order_reference String   @unique
+  client_phone    String
+  shop_id         String
+  items_json      Json
+  total_price     Int
+  status          String   @default("PENDING")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

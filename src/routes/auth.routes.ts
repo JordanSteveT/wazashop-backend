@@ -21,7 +21,7 @@ const router = Router();
  *             properties:
  *               phone:
  *                 type: string
- *                 example: "+237690000000"
+ *                 example: "+237699572790"
  *                 description: Numéro de téléphone au format E.164
  *     responses:
  *       200:
@@ -64,7 +64,7 @@ router.post('/request-otp', async (req: Request, res: Response) => {
  *             properties:
  *               phone:
  *                 type: string
- *                 example: "+237690000000"
+ *                 example: "+237699572790"
  *               otp:
  *                 type: string
  *                 example: "123456"
